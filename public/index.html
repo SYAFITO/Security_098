@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generate API Key</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #4f46e5, #3b82f6);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+      padding: 40px 50px;
+      text-align: center;
+      width: 90%;
+      max-width: 420px;
+      animation: fadeIn 1.2s ease;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 25px;
+    }
+
+    .btn {
+      background: #22c55e;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 8px rgba(34, 197, 94, 0.3);
+    }
+
+    .btn:hover {
+      background: #16a34a;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(22, 163, 74, 0.4);
+    }
+
+    .result-box {
+      margin-top: 25px;
+      padding: 12px 15px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "Courier New", monospace;
+      font-size: 16px;
+      color: #fff;
+      word-break: break-all;
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.4s ease;
+    }
+
+    .result-box.show {
+      visibility: visible;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .copy-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 20px;
+      color: #fff;
+      margin-left: 10px;
+      transition: 0.3s;
+    }
+
+    .copy-btn:hover {
+      transform: scale(1.2);
+      color: #ffd700;
+    }
+
+    .copied, .saved {
+      margin-top: 10px;
+      font-size: 14px;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .copied { color: #bbf7d0; }
+    .saved { color: #c7d2fe; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🔑 Generate Your API Key</h1>
+    <button class="btn" id="generateBtn">Create API Key</button>
+
+    <div class="result-box" id="resultBox">
+      <span id="apiKeyText">Loading...</span>
+      <button class="copy-btn" id="copyBtn" title="Copy Key">📋</button>
+    </div>
+
+    <div class="copied" id="copiedMsg">✅ Copied to clipboard!</div>
+    <div class="saved" id="savedMsg">💾 API Key saved to database!</div>
+  </div>
+
+  <script>
+    const generateBtn = document.getElementById("generateBtn");
+    const resultBox = document.getElementById("resultBox");
+    const apiKeyText = document.getElementById("apiKeyText");
+    const copyBtn = document.getElementById("copyBtn");
+    const copiedMsg = document.getElementById("copiedMsg");
+    const savedMsg = document.getElementById("savedMsg");
+
+    generateBtn.addEventListener("click", async () => {
+      copiedMsg.style.display = "none";
+      savedMsg.style.display = "none";
+
+      try {
+        const res = await fetch("/create", { method: "POST" });
+        const data = await res.json();
+
+        if (data.apikey) {
+          apiKeyText.textContent = data.apikey;
+          resultBox.classList.add("show");
+          copyBtn.dataset.key = data.apikey;
+          savedMsg.style.display = "block"; // tampilkan pesan tersimpan
+        } else {
+          apiKeyText.textContent = "⚠️ Failed to generate key!";
+          resultBox.classList.add("show");
+        }
+      } catch (err) {
+        apiKeyText.textContent = "⚠️ Server Error!";
+        resultBox.classList.add("show");
+      }
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const key = copyBtn.dataset.key;
+      try {
+        await navigator.clipboard.writeText(key);
+        copiedMsg.style.display = "block";
+        copyBtn.textContent = "✅";
+        setTimeout(() => {
+          copiedMsg.style.display = "none";
+          copyBtn.textContent = "📋";
+        }, 1500);
+      } catch {
+        copiedMsg.textContent = "❌ Failed to copy!";
+        copiedMsg.style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>
